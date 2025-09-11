@@ -3,8 +3,8 @@ import datetime as dt
 
 from airflow.sdk import DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
-from airflow.operators.bash import BashOperator
-
+#from airflow.operators.bash import BashOperator
+from airflow.providers.ssh.operators.ssh import SSHOperator
 
 DEFAULT_ARGS={
     "depends_on_past": False,
@@ -38,13 +38,18 @@ with DAG(
 ) as dag:
     EmptyOperator(task_id="task")
 
-start_mapreduce = BashOperator(
-    task_id='start_mapreduce',
-    bash_command="""
-                    ssh -o StrictHostKeyChecking=no -i /root/.ssh/id_rsa arkrasovski@172.17.0.1 \
-                    "bash /home/arkrasovski/movies/run.sh {{ ds }}"
-                """,
-    dag=dag,
+# start_mapreduce = BashOperator(
+#     task_id='start_mapreduce',
+#     bash_command="""
+#                     ssh -o StrictHostKeyChecking=no -i /root/.ssh/id_rsa arkrasovski@172.17.0.1 \
+#                     "bash /home/arkrasovski/movies/run.sh {{ ds }}"
+#                 """,
+#     dag=dag,
+# )
+run_task = SSHOperator(
+    task_id='run_local_run_sh',
+    ssh_conn_id='ssh_hadoop',  # ID подключения, которое создали
+    command='bash /home/arkrasouski/airflow-map-reduce/run.sh {{ ds }}',
+    dag=dag
 )
-
-start_mapreduce 
+run_task
